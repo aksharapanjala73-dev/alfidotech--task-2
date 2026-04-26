@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Advanced Quiz App</title>
+
+<style>
+body {
+  margin:0;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  overflow-x:hidden;
+  color:white;
+}
+
+/* ===== FLOATING SYMBOLS ===== */
+.symbol {
+  position:absolute;
+  font-size:60px;
+  opacity:0.9;
+  font-weight:bold;
+  text-shadow:0 0 15px rgba(255,255,255,0.8);
+  animation: float 6s infinite ease-in-out alternate;
+  z-index:1;
+}
+
+.symbol:nth-child(1){left:5%; top:10%; color:#ffeb3b;}
+.symbol:nth-child(2){left:80%; top:20%; color:#00e5ff;}
+.symbol:nth-child(3){left:20%; top:70%; color:#ff4081;}
+.symbol:nth-child(4){left:70%; top:75%; color:#7c4dff;}
+.symbol:nth-child(5){left:50%; top:5%; color:#00ff95;}
+.symbol:nth-child(6){left:40%; top:50%; color:#ffc107;}
+
+@keyframes float {
+  0% {transform:translateY(0) rotate(0deg);}
+  100% {transform:translateY(-30px) rotate(20deg);}
+}
+
+/* ===== CONTAINER ===== */
+.container {
+  position:relative;
+  z-index:2;
+  max-width:700px;
+  margin:80px auto;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter: blur(12px);
+  padding:30px;
+  border-radius:20px;
+  box-shadow:0 0 25px rgba(0,0,0,0.5);
+}
+
+/* ===== BUTTONS ===== */
+button {
+  padding:12px 25px;
+  margin:10px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:bold;
+  transition:0.3s;
+}
+
+button:hover {
+  transform:scale(1.1);
+  box-shadow:0 0 15px cyan;
+}
+
+/* START BUTTON */
+#startBtn {
+  background:#ffc107;
+  color:black;
+}
+
+/* OPTIONS */
+.option {
+  display:block;
+  margin:10px 0;
+  padding:10px;
+  background:#333;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.option:hover {
+  background:#555;
+}
+
+.correct { background:green !important; }
+.wrong { background:red !important; }
+
+/* TIMER */
+#timer {
+  color:#ffc107;
+  font-weight:bold;
+  font-size:18px;
+}
+
+/* REPORT */
+#reportBox {
+  max-height:300px;
+  overflow-y:auto;
+  background:#111;
+  padding:15px;
+  border-radius:10px;
+}
+
+.hidden { display:none; }
+
+</style>
+</head>
+
+<body>
+
+<!-- BACKGROUND SYMBOLS -->
+<div class="symbol">🧠</div>
+<div class="symbol">❓</div>
+<div class="symbol">💡</div>
+<div class="symbol">🧩</div>
+<div class="symbol">⏭</div>
+<div class="symbol">⏱</div>
+
+<div class="container">
+
+<!-- START SCREEN -->
+<div id="startScreen">
+  <h1 style="color:#ffc107;">QUIZ!</h1>
+  <p>Test your knowledge with fun questions</p>
+  <button id="startBtn">Start Quiz</button>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="quizScreen" class="hidden">
+  <h3 id="timer">Time: 15</h3>
+  <h2 id="question"></h2>
+  <div id="options"></div>
+  <p id="explanation"></p>
+
+  <button onclick="prevQ()">Previous</button>
+  <button onclick="nextQ()">Next</button>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="resultScreen" class="hidden">
+  <h2 id="scoreText"></h2>
+  <button onclick="showReport()">View Report</button>
+  <button onclick="restart()">Restart</button>
+</div>
+
+<!-- REPORT -->
+<div id="reportScreen" class="hidden">
+  <h2>Report</h2>
+  <div id="reportBox"></div>
+  <button onclick="closeReport()">Close</button>
+</div>
+
+</div>
+
+<script>
+const quizData = [
+{
+q:"What is HTML?",
+options:["Markup Language","Programming Language","Database","OS"],
+answer:0,
+exp:"HTML is a markup language used to structure web pages."
+},
+{
+q:"What is CSS used for?",
+options:["Logic","Design","Database","Security"],
+answer:1,
+exp:"CSS is used for styling and layout."
+},
+{
+q:"JavaScript is?",
+options:["Compiled","Interpreted","Hardware","OS"],
+answer:1,
+exp:"JavaScript is an interpreted language."
+},
+{
+q:"Which is used for storage?",
+options:["HTML","CSS","LocalStorage","JS"],
+answer:2,
+exp:"LocalStorage is used to store data in browser."
+},
+{
+q:"DOM stands for?",
+options:["Doc Object Model","Data Object Model","Digital Model","None"],
+answer:0,
+exp:"DOM means Document Object Model."
+}
+];
+
+let current = 0;
+let score = 0;
+let timer;
+let timeLeft = 15;
+let userAnswers = [];
+
+const startBtn = document.getElementById("startBtn");
+const quizScreen = document.getElementById("quizScreen");
+const startScreen = document.getElementById("startScreen");
+
+startBtn.onclick = () => {
+  startScreen.classList.add("hidden");
+  quizScreen.classList.remove("hidden");
+  loadQ();
+};
+
+function loadQ(){
+  clearInterval(timer);
+  timeLeft = 15;
+  document.getElementById("timer").innerText="Time: "+timeLeft;
+
+  timer = setInterval(()=>{
+    timeLeft--;
+    document.getElementById("timer").innerText="Time: "+timeLeft;
+    if(timeLeft==0) nextQ();
+  },1000);
+
+  let q = quizData[current];
+  document.getElementById("question").innerText=q.q;
+  let optHTML="";
+  q.options.forEach((opt,i)=>{
+    optHTML += `<div class="option" onclick="select(${i},this)">${opt}</div>`;
+  });
+  document.getElementById("options").innerHTML=optHTML;
+  document.getElementById("explanation").innerText="";
+}
+
+function select(i,el){
+  let q = quizData[current];
+  userAnswers[current]=i;
+
+  if(i===q.answer){
+    el.classList.add("correct");
+    score++;
+  } else {
+    el.classList.add("wrong");
+    document.getElementById("explanation").innerText=q.exp;
+  }
+}
+
+function nextQ(){
+  if(current < quizData.length-1){
+    current++;
+    loadQ();
+  } else {
+    showResult();
+  }
+}
+
+function prevQ(){
+  if(current>0){
+    current--;
+    loadQ();
+  }
+}
+
+function showResult(){
+  document.getElementById("quizScreen").classList.add("hidden");
+  document.getElementById("resultScreen").classList.remove("hidden");
+
+  let msg = score>3 ? "Excellent!" : "Try Again!";
+  document.getElementById("scoreText").innerText =
+  `Score: ${score}/${quizData.length} - ${msg}`;
+}
+
+function showReport(){
+  document.getElementById("reportScreen").classList.remove("hidden");
+
+  let report="";
+  quizData.forEach((q,i)=>{
+    report += `<p><b>${q.q}</b><br>
+    Your Answer: ${q.options[userAnswers[i]] || "None"}<br>
+    Correct: ${q.options[q.answer]}<br>
+    Explanation: ${q.exp}</p><hr>`;
+  });
+
+  document.getElementById("reportBox").innerHTML=report;
+}
+
+function closeReport(){
+  document.getElementById("reportScreen").classList.add("hidden");
+}
+
+function restart(){
+  location.reload();
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,100 @@
+body {
+  margin:0;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  overflow-x:hidden;
+  color:white;
+}
+
+/* ===== FLOATING SYMBOLS ===== */
+.symbol {
+  position:absolute;
+  font-size:60px;
+  opacity:0.9;
+  font-weight:bold;
+  text-shadow:0 0 15px rgba(255,255,255,0.8);
+  animation: float 6s infinite ease-in-out alternate;
+  z-index:1;
+}
+
+.symbol:nth-child(1){left:5%; top:10%; color:#ffeb3b;}
+.symbol:nth-child(2){left:80%; top:20%; color:#00e5ff;}
+.symbol:nth-child(3){left:20%; top:70%; color:#ff4081;}
+.symbol:nth-child(4){left:70%; top:75%; color:#7c4dff;}
+.symbol:nth-child(5){left:50%; top:5%; color:#00ff95;}
+.symbol:nth-child(6){left:40%; top:50%; color:#ffc107;}
+
+@keyframes float {
+  0% {transform:translateY(0) rotate(0deg);}
+  100% {transform:translateY(-30px) rotate(20deg);}
+}
+
+/* ===== CONTAINER ===== */
+.container {
+  position:relative;
+  z-index:2;
+  max-width:700px;
+  margin:80px auto;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter: blur(12px);
+  padding:30px;
+  border-radius:20px;
+  box-shadow:0 0 25px rgba(0,0,0,0.5);
+}
+
+/* ===== BUTTONS ===== */
+button {
+  padding:12px 25px;
+  margin:10px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:bold;
+  transition:0.3s;
+}
+
+button:hover {
+  transform:scale(1.1);
+  box-shadow:0 0 15px cyan;
+}
+
+/* START BUTTON */
+#startBtn {
+  background:#ffc107;
+  color:black;
+}
+
+/* OPTIONS */
+.option {
+  display:block;
+  margin:10px 0;
+  padding:10px;
+  background:#333;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.option:hover {
+  background:#555;
+}
+
+.correct { background:green !important; }
+.wrong { background:red !important; }
+
+/* TIMER */
+#timer {
+  color:#ffc107;
+  font-weight:bold;
+  font-size:18px;
+}
+
+/* REPORT */
+#reportBox {
+  max-height:300px;
+  overflow-y:auto;
+  background:#111;
+  padding:15px;
+  border-radius:10px;
+}
+
+.hidden { display:none; }

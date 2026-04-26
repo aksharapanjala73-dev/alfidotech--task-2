@@ -76,11 +76,11 @@ timeLeft = 15; // Change this value
 
 ## Live Demo
 
-[**View Live Demo**](#) - Click here to see the quiz app in action
+https://alfidotech-task-2.vercel.app/ - Click here to see the quiz app in action
 
 ## Documentation
 
-[**Documentation**](#)
+https://docs.google.com/document/d/1I3re26Hu2LNIJ-2RO4ncVBI6yR2H36kmnD4M_bQXI4U/edit?usp=sharing
 
 ## Browser Compatibility
 
